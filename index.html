@@ -5562,5 +5562,14 @@ window.DT_money = function (n) {
   });
 })();
 </script>
-</body>
+<section id="noi-bo-link" style="max-width:900px;margin:30px auto;padding:20px;font-family:system-ui"><h2>Nội bộ · Nhập link Shopee</h2><input type="file" id="csv" accept=".csv" multiple><button onclick="importCSV()">Nhập link từ Shopee</button><label>Từ ngày <input type="date" id="from"></label><label>Đến ngày <input type="date" id="to"></label><button onclick="listOld()">Xem link cũ từ ngày đến ngày</button><button onclick="delOld()">Xóa dữ liệu cũ từ ngày đến ngày</button><label>Xóa link cũ hơn (ngày) <input type="number" id="days" value="30"></label><button onclick="delExpire()">Xóa link hết hạn</button><div id="oldlist"></div></section>
+<script>
+function saved(){try{return JSON.parse(localStorage.getItem('links')||'[]')}catch(e){return[]}}
+function save(a){localStorage.setItem('links',JSON.stringify(a))}
+async function importCSV(){const fs=document.getElementById('csv').files;let a=saved();for(const f of fs){const t=await f.text();t.split(/\r?\n/).slice(1).forEach(line=>{const m=line.match(/https:\/\/s\.shopee\.vn\/[^,"]+/);if(m)a.push({url:m[0],date:new Date().toISOString().slice(0,10)})})}save(a);alert('Đã nhập '+a.length+' link')}
+function inRange(x){const f=document.getElementById('from').value,t=document.getElementById('to').value;return(!f||x.date>=f)&&(!t||x.date<=t)}
+function listOld(){const a=saved().filter(inRange);document.getElementById('oldlist').innerHTML='<p>'+a.length+' link cũ</p>'+a.slice(0,100).map(x=>'<p>'+x.date+' '+x.url+'</p>').join('')}
+function delOld(){save(saved().filter(x=>!inRange(x)));alert('Đã xóa dữ liệu cũ từ ngày đến ngày');listOld()}
+function delExpire(){const d=+document.getElementById('days').value||30;const cut=new Date(Date.now()-d*864e5).toISOString().slice(0,10);save(saved().filter(x=>x.date>=cut));alert('Đã xóa link cũ hơn '+d+' ngày')}
+</script></body>
 </html>
